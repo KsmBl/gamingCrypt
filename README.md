@@ -226,6 +226,9 @@ screen or touch gets the GamePad in its ⚙ Options.
 
 - **Upload over Wi-Fi** from a browser (scan the QR code) or a network share.
 - **SSH**, or share the whole drive on your network while it's unlocked.
+- **DirectShare** over a cable: connect it to a PC running [DirectShare](https://github.com/KsmBl/directshare)
+  with an Ethernet cable, a USB-C Ethernet adapter or USB-C between two USB4 / Thunderbolt ports, and each
+  sees the other's files. No router, no IP addresses, no passwords. Switch it on in *Settings → Network*.
 
 ### 🌗 Look and feel
 
@@ -306,6 +309,9 @@ library page to upload over Wi-Fi, or move games in *Settings → Storage*.
   in *Settings → Storage*.
 - > ⚠️ **Back up `~/.config/gamingcrypt/config.json`.** It holds the salt, and without it the volume
   > can't be opened. Container files also keep a copy next to them (`<container>.gamingcrypt.json`).
+- **DirectShare** gives the PC on the cable everything this Linux user can open, the unlocked drive too.
+  It's off until the admin switches it on, nothing is shared until you accept and both screens show the
+  same code, and it ends when the cable is pulled or the device is locked.
 - To open the drive or a stick with plain VeraCrypt on another PC, run `gamingcrypt --volume-password`
   to get the real VeraCrypt password.
 
@@ -316,6 +322,8 @@ library page to upload over Wi-Fi, or move games in *Settings → Storage*.
 | Steam games or accounts missing | `gamingcrypt --diagnose` shows which Steam folders, libraries and accounts were found |
 | Want to see it in a window | `gamingcrypt --windowed` |
 | Something went wrong | The log is in `~/.cache/gamingcrypt/gamingcrypt.log` |
+| DirectShare: "waiting for an address" | Press **Set up link** in *Settings → Network → DirectShare* (a NetworkManager profile that doesn't wait for DHCP) |
+| DirectShare: the PC never shows up | Start DirectShare on the PC, and let its firewall allow the cable (UDP 47820, TCP 47821–47831) |
 | Uninstalled Steam games don't show | Add a Steam Web API key in *Settings → Steam* |
 
 ## 🛠️ Development

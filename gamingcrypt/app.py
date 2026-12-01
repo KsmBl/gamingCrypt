@@ -532,6 +532,9 @@ class MainWindow(QMainWindow):
                 library_setup.close_steam(service.client, timeout=20)
             if drive_share_password():
                 DriveShare().stop(force=True)  # its connections would keep the drive busy
+            from gamingcrypt.directshare import service as direct_share
+
+            direct_share.stop_running()  # the PC unmounts us: no share of a locked device
             if drives is not None:
                 drives.close_all()  # the encrypted sticks too
             return unlocker.dismount()
@@ -2511,6 +2514,9 @@ class MainWindow(QMainWindow):
         if self.input_service is not None:
             self.input_service.stop()  # give the real controller back
         self.companions.stop()  # (no game outlives GamingCrypt's watch of it - nor its helper)
+        from gamingcrypt.directshare import service as direct_share
+
+        direct_share.stop_running()  # (its file server and mounts end with GamingCrypt)
         udev = getattr(self, "udev", None)
         if udev is not None:  # (watch_udev)
             udev.kill()

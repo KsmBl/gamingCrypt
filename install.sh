@@ -366,6 +366,20 @@ install_sharing() {
     fi
 }
 
+install_directshare() {
+    # Settings -> Network -> DirectShare: a private sshd (only the program, never the system
+    # service) serves this device's files, sshfs mounts the PC's
+    command -v sshfs >/dev/null && [[ -x /usr/bin/sshd || -x /usr/sbin/sshd ]] && return 0
+    if command -v pacman >/dev/null; then
+        info "Installing OpenSSH and sshfs for DirectShare (needs sudo)"
+        sudo pacman -S --needed --noconfirm openssh sshfs >/dev/null || warn "could not install openssh / sshfs (DirectShare)"
+    elif command -v apt-get >/dev/null; then
+        sudo apt-get install -y openssh-server sshfs >/dev/null || warn "could not install openssh-server / sshfs (DirectShare)"
+    elif command -v dnf >/dev/null; then
+        sudo dnf install -y openssh-server fuse-sshfs >/dev/null || warn "could not install openssh-server / fuse-sshfs (DirectShare)"
+    fi
+}
+
 install_overlay() {
     # performance overlay in the quick menu (gamescope --mangoapp)
     command -v mangoapp >/dev/null && return 0
@@ -506,6 +520,7 @@ if [[ $WITH_SUDO -eq 1 ]]; then
     install_bluetooth
     install_overlay
     install_sharing
+    install_directshare
     install_retroarch
     install_shaders
     install_player

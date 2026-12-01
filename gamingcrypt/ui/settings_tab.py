@@ -175,6 +175,12 @@ class SettingsTab(QStackedWidget):
         layout.addWidget(self.wifi_section)
         self.bluetooth_section = BluetoothSection(bluetooth)
         layout.addWidget(self.bluetooth_section)
+        # DirectShare: a cable to a PC, each sees the other's files - reaches everything: the admin's
+        from gamingcrypt import users as users_mod
+        from gamingcrypt.ui.direct_share_page import DirectShareSection
+
+        self.direct_share_section = DirectShareSection(config, save, allowed=users_mod.current(config).admin)
+        layout.addWidget(self.direct_share_section)
         # services: SSH, the drive as network share
         from gamingcrypt.ui.services_page import ServicesPage
 
