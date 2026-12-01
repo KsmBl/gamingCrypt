@@ -225,7 +225,7 @@ class WindowsGamePage(Movable, QWidget):
     LIB = library  # what finds its start files
     HAS_SAVES_PAGE = True  # each user's saves are theirs: its Wine prefix
     NO_START_FILE = "No .exe file in its folder - copy the whole game folder over the network share"
-    NO_RUNNER = "No Proton or Wine found"
+    NO_RUNNER = "No Proton or Wine - download one in Settings → Games"
     DIDNT_START = "It didn't start - see Options (start file, Proton / Wine)"
 
     def runs_text(self) -> str:

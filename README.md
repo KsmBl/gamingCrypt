@@ -151,6 +151,9 @@ screen or touch gets the GamePad in its ⚙ Options.
 
 - Copy a game folder onto the drive, pick its start file and play it with **Proton, Wine or natively**.
 - Each user gets their own saves and settings (their own Wine prefix).
+- **More Protons and Wines** in *Settings → Games → Proton and Wine*: download GE-Proton (Steam games
+  can use it too) or a portable Wine build (Wine, Staging, TkG, Wine-Proton) with one press, checked
+  against its release's checksum. Pick it per game in its Options.
 - The quick menu's **speed slider** works here too, like a speedhack, without restarting the game.
 - **A game's companion**: a `gamingcrypt-companion.sh` in the game's folder runs while the game
   does. Use it for a mod's Linux side, such as a helper that turns what a game mod reports into

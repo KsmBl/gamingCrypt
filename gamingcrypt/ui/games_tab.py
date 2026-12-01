@@ -1107,11 +1107,15 @@ class GamesTab(QStackedWidget):
         return [*self.windows_games, *self.linux_games, *self.minecraft_games]
 
     def windows_runners(self) -> list:
-        """Every Proton and Wine (looked for once)."""
-        if self._runners is None:
+        """Every Proton and Wine (looked for once - again after one was downloaded or removed)."""
+        from gamingcrypt.wine import downloads
+
+        now = downloads.generation()
+        if self._runners is None or getattr(self, "_runners_generation", now) != now:
             from gamingcrypt.wine import runners
 
             self._runners = runners.available()
+            self._runners_generation = downloads.generation()
         return self._runners
 
     def open_windows_library(self) -> None:

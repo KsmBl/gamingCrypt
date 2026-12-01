@@ -212,6 +212,10 @@ class SettingsTab(QStackedWidget):
         # Steam
         layout = page("Games")
         layout.addWidget(self._libraries_section())
+        from gamingcrypt.ui.runner_downloads import RunnersSection
+
+        self.runners_section = RunnersSection(self.open_kept_page)  # Proton / Wine: shown, downloaded
+        layout.addWidget(self.runners_section)
         steam_heading = QLabel("Steam")
         steam_heading.setObjectName("section")
         layout.addWidget(steam_heading)

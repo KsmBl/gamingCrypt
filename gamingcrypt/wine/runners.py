@@ -53,7 +53,7 @@ def proton_runners(home: Path, extra_libraries: list[Path] = ()) -> list[Runner]
         except OSError:
             continue
         for entry in entries:
-            if (entry / "proton").is_file():
+            if (entry / "proton").is_file() and not entry.name.startswith("."):  # (not one being unpacked)
                 key = f"proton:{entry.name}"
                 found.setdefault(key, Runner(key, entry.name, "proton", entry))
     return list(found.values())
@@ -73,6 +73,16 @@ def wine_runners(home: Path, which: Callable[[str], str | None] = shutil.which) 
         program = build / "bin" / "wine"
         if program.is_file():
             found.append(Runner(f"wine:{build.name}", f"Wine {build.name}", "wine", program))
+    from gamingcrypt.wine.downloads import wine_dir, wine_label
+
+    try:  # downloaded in Settings -> Games -> Proton and Wine
+        downloaded = sorted(wine_dir(home).iterdir())
+    except OSError:
+        downloaded = []
+    for build in downloaded:
+        program = build / "bin" / "wine"
+        if program.is_file() and not build.name.startswith("."):
+            found.append(Runner(f"wine:{build.name}", wine_label(build.name), "wine", program))
     return found
 
 
