@@ -81,7 +81,7 @@ def test_settings_switch_it_at_once(qtbot):
         app.setStyleSheet(before)
 
 
-def test_covers_without_artwork_follow_the_theme():
+def test_covers_without_artwork_follow_the_theme(qtbot):  # (a QPixmap needs the QApplication)
     from gamingcrypt.ui.game_widgets import placeholder_cover
 
     dark = QColor(placeholder_cover("Portal", 200, 300).toImage().pixel(5, 5))
@@ -105,10 +105,14 @@ def test_covers_have_two_corners_cut(qtbot):
     qtbot.addWidget(cover)
     cover.show()
     image = cover.grab().toImage()
-    assert QColor(image.pixel(50, 75)).red() > 200  # the picture
-    assert QColor(image.pixel(0, 0)).green() > 100  # but not in the cut-off corners
-    assert QColor(image.pixel(99, 149)).green() > 100
-    assert QColor(image.pixel(99, 0)).red() > 200 and QColor(image.pixel(0, 149)).red() > 200  # the square ones
+
+    def picture(x, y):  # (behind a cut corner: the palette's background - light or dark, as the desktop has it)
+        colour = QColor(image.pixel(x, y))
+        return colour.red() > 200 and colour.green() < 60 and colour.blue() < 60
+
+    assert picture(50, 75)
+    assert not picture(0, 0) and not picture(99, 149)  # not in the cut-off corners
+    assert picture(99, 0) and picture(0, 149)  # the square ones
 
 
 def test_surfaces_are_cut_at_45_degrees():
