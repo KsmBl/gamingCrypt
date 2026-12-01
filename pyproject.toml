@@ -27,5 +27,7 @@ include = ["gamingcrypt*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# in parallel (pytest-xdist): ~1 min instead of ~25; more than 12 workers make timing tests flaky
+addopts = "-n auto --maxprocesses 12"
 qt_api = "pyside6"
 markers = ["store_facts: the Games tab may fetch genres from the store (otherwise off in tests)"]

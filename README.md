@@ -326,6 +326,8 @@ python -m venv --system-site-packages .venv
 QT_QPA_PLATFORM=offscreen .venv/bin/pytest
 ```
 
+The tests run in parallel (pytest-xdist, up to 12 workers, about a minute). `-n 0` runs them one after another.
+
 The screenshots are made with `.venv/bin/python docs/screenshots.py`, using sample data, so no device is needed.
 
 ## 📄 License
