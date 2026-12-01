@@ -322,7 +322,7 @@ library page to upload over Wi-Fi, or move games in *Settings → Storage*.
 | Steam games or accounts missing | `gamingcrypt --diagnose` shows which Steam folders, libraries and accounts were found |
 | Want to see it in a window | `gamingcrypt --windowed` |
 | Something went wrong | The log is in `~/.cache/gamingcrypt/gamingcrypt.log` |
-| DirectShare: "waiting for an address" | Press **Set up link** in *Settings → Network → DirectShare* (a NetworkManager profile that doesn't wait for DHCP) |
+| DirectShare: "waiting for an address", or it keeps reconnecting | A direct cable gets DirectShare's own NetworkManager profile by itself, 8 s after it's plugged in (the default "Wired connection" waits for DHCP and drops the connection every 45 s). On a PC without DirectShare's fix, press **Set up link** on both sides |
 | DirectShare: the PC never shows up | Start DirectShare on the PC, and let its firewall allow the cable (UDP 47820, TCP 47821–47831) |
 | Uninstalled Steam games don't show | Add a Steam Web API key in *Settings → Steam* |
 

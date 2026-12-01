@@ -360,3 +360,70 @@ def test_usbc_port_shown_only_with_a_controller(sys_tree):
     (placeholder,) = provider.links()
     assert placeholder.kind == "usb-c" and not placeholder.carrier and placeholder.note
     shutil.rmtree(tb)
+
+
+# a direct cable gets DirectShare's link-local profile by itself ---------------------------------
+
+def discovery_at(monkeypatch, clock):
+    from gamingcrypt.directshare import discovery
+
+    started = []
+    monkeypatch.setattr(discovery.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(discovery.threading, "Thread",
+                        lambda target, args, **_k: type("T", (), {"start": lambda self: started.append(args[0].name)})())
+    found = discovery.Discovery.__new__(discovery.Discovery)  # (no socket)
+    found._carrier_since, found._prepared = {}, set()
+    return found, started
+
+
+def test_a_cable_without_dhcp_gets_the_profile_after_a_while(monkeypatch):
+    clock = [100.0]
+    found, started = discovery_at(monkeypatch, clock)
+    cable = links.Link("enx0011", 3, "ethernet", True, "fe80::1")
+    found._prepare_direct_cables([cable])
+    clock[0] += 5
+    found._prepare_direct_cables([cable])
+    assert started == []  # (a router's DHCP may still answer)
+    clock[0] += 4
+    found._prepare_direct_cables([cable])
+    found._prepare_direct_cables([cable])
+    assert started == ["enx0011"]  # once
+    found._prepare_direct_cables([links.Link("enx0011", 3, "ethernet", False, None)])  # pulled
+    found._prepare_direct_cables([cable])
+    clock[0] += 9
+    found._prepare_direct_cables([cable])
+    assert started == ["enx0011", "enx0011"]  # plugged in again: again
+
+
+def test_a_network_with_a_router_is_left_alone(monkeypatch):
+    clock = [100.0]
+    found, started = discovery_at(monkeypatch, clock)
+    lan = links.Link("enp3s0", 2, "ethernet", True, "fe80::1", routed=True)
+    found._prepare_direct_cables([lan])
+    clock[0] += 60
+    found._prepare_direct_cables([lan])
+    assert started == []
+
+
+def test_needs_preparing_only_when_another_profile_is_on(monkeypatch):
+    monkeypatch.setattr(links, "can_prepare", lambda: True)
+    cable = links.Link("enx0011", 3, "ethernet", True, "fe80::1")
+    monkeypatch.setattr(links, "active_profile", lambda name: "Wired connection 1")
+    assert links.needs_preparing(cable)
+    monkeypatch.setattr(links, "active_profile", lambda name: "DirectShare enx0011")
+    assert not links.needs_preparing(cable)
+    assert not links.needs_preparing(links.Link("enx0011", 3, "ethernet", True, "fe80::1", routed=True))
+
+
+def test_a_global_address_means_a_router(monkeypatch):
+    import json
+    import subprocess
+
+    entry = {"ifindex": 3, "flags": ["UP", "LOWER_UP"], "addr_info": [
+        {"family": "inet", "scope": "link", "local": "169.254.13.137"},
+        {"family": "inet6", "scope": "link", "local": "fe80::1"}]}
+    monkeypatch.setattr(links.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 0, json.dumps([entry]), ""))
+    assert not links._make_link("enx0011", "ethernet").routed  # link-local only: a direct cable
+    entry["addr_info"].append({"family": "inet", "scope": "global", "local": "192.168.1.50"})
+    assert links._make_link("enx0011", "ethernet").routed
