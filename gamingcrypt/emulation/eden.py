@@ -122,8 +122,8 @@ def controls(guid: str | None = None) -> dict[str, str]:
     values.update({f"player_0_button_d{d}": f'"hat:0,direction:{d},{sdl}"' for d in ("up", "down", "left", "right")})
     values["player_0_button_zl"] = f'"axis:2,threshold:0.500000,invert:+,{sdl}"'
     values["player_0_button_zr"] = f'"axis:5,threshold:0.500000,invert:+,{sdl}"'
-    values["player_0_lstick"] = f'"axis_x:0,axis_y:1,deadzone:0.150000,range:1.000000,{sdl}"'
-    values["player_0_rstick"] = f'"axis_x:3,axis_y:4,deadzone:0.150000,range:1.000000,{sdl}"'
+    values["player_0_lstick"] = f'"axis_x:0,axis_y:1,deadzone:0.000000,range:1.000000,{sdl}"'
+    values["player_0_rstick"] = f'"axis_x:3,axis_y:4,deadzone:0.000000,range:1.000000,{sdl}"'
     values["player_0_connected"] = "true"
     values["player_0_type"] = "0"  # Pro Controller
     return values
@@ -131,6 +131,8 @@ def controls(guid: str | None = None) -> dict[str, str]:
 
 SETTINGS = {
     "UI": {"firstStart": "false", "check_for_updates": "false", "fullscreen": "true", "confirmStop": "2"},
+    # the volume is GamingCrypt's and the game's: Eden's own at full, never muted
+    "Audio": {"volume": "100", "audio_muted": "false"},
 }
 
 

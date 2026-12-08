@@ -77,7 +77,10 @@ def test_memory_card_option_file(emu, tmp_path):
     text = options.read_text()
     assert 'Card1Type = "Libretro"' in text and "Shared" not in text and "GPU_Renderer" in text
     retroarch.launch(crash, emu, tmp_path / "d", tmp_path / "l", **run)  # no choice: the core's default
-    assert "core_options_path" not in (emu.config / "gamingcrypt.cfg").read_text()
+    config = (emu.config / "gamingcrypt.cfg").read_text()
+    defaults = retroarch.neutral_options_file(emu, crash)  # (only: no dead zone / stretching of the core's)
+    assert f'core_options_path = "{options}"' not in config and f'core_options_path = "{defaults}"' in config
+    assert "MemoryCards" not in defaults.read_text() and "AxisScale" in defaults.read_text()
 
 
 def test_pcsx2_memory_cards():

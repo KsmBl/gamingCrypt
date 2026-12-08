@@ -110,6 +110,11 @@ def write_config(paths: EmulationPaths, extra: dict[str, str] | None = None) -> 
         # the physical pad is grabbed by the remapper: player 1 is the virtual one when it's there
         "input_joypad_driver": "udev", "joypad_autoconfig_dir": write_autoconfig(paths.config / "autoconfig"),
         "input_player1_reserved_device": VIRTUAL_PAD, "input_player1_device_reservation_type": "1",
+        # sticks and volume as GamingCrypt and the game have them: no dead zone or stretching of
+        # RetroArch's own (the cores': NEUTRAL_STICKS), no volume change, no muting while fast
+        "input_analog_deadzone": "0.000000", "input_analog_sensitivity": "1.000000",
+        "audio_volume": "0.000000", "audio_mixer_volume": "0.000000", "audio_mute_enable": "false",
+        "audio_mixer_mute_enable": "false", "audio_fastforward_mute": "false",
     }
     settings.update(extra or {})
     for folder in (paths.saves, paths.states):  # (a user's own: not there before their first game)
@@ -214,6 +219,22 @@ RENDERER_VIDEO = {"accurate": "vulkan"}
 # always: Cemu draws with Vulkan (RetroArch's Vulkan driver, see systems) - its OpenGL path is
 # black under gamescope
 FIXED_OPTIONS = {"cemu": {"cemu_gpu_api": "Vulkan"}}
+# The sticks reach the game as GamingCrypt's controller has them (its dead zone and calibration,
+# Settings -> Controller) - no core adds its own on top (most add 15 %, Cemu 25 %, PCSX2 and
+# SwanStation also stretch the stick by 1.33). Written for every game of these cores, so a value
+# changed in RetroArch's own menu can't come back either.
+NEUTRAL_STICKS = {
+    "mupen64plus_next": {"mupen64plus-astick-deadzone": "0", "mupen64plus-astick-sensitivity": "100"},
+    "parallel_n64": {"parallel-n64-astick-deadzone": "0", "parallel-n64-astick-sensitivity": "100"},
+    "flycast": {"reicast_analog_stick_deadzone": "0%", "reicast_trigger_deadzone": "0%"},
+    "mednafen_saturn": {"beetle_saturn_analog_stick_deadzone": "0%", "beetle_saturn_trigger_deadzone": "0%"},
+    "pcsx2": {**{f"pcsx2_axis_deadzone{p}": "0%" for p in (1, 2)}, **{f"pcsx2_button_deadzone{p}": "0%" for p in (1, 2)},
+              **{f"pcsx2_axis_scale{p}": "100%" for p in (1, 2)}},
+    "swanstation": {f"swanstation_Controller{p}_AxisScale": "1.00" for p in range(1, 9)},
+    "ppsspp": {"ppsspp_analog_deadzone": "0.0", "ppsspp_analog_sensitivity": "1.00"},
+    "azahar": {"citra_analog_deadzone": "0"},
+    "cemu": {"cemu_stick_deadzone_p1": "0", "cemu_stick_deadzone_p2": "0"},
+}
 # a game's own controller (its Options, the quick menu) instead of its system's - RetroArch's device for player 1:
 # Wii U games are played with a Pro Controller (systems.py); the GamePad (RETRO_DEVICE_JOYPAD) for
 # one that needs its screen or touch
@@ -270,6 +291,11 @@ def scales(core: str) -> list[str]:
 
 def core_options_file(paths: EmulationPaths, game: RomGame) -> Path:
     return paths.config / "core-options" / game.system.id / f"{game.path.stem}.opt"
+
+
+def neutral_options_file(paths: EmulationPaths, game: RomGame) -> Path:
+    """A system's games with nothing chosen: only NEUTRAL_STICKS (shared by them)."""
+    return paths.config / "core-options" / game.system.id / "_gamingcrypt-defaults.opt"
 
 
 def write_core_options(path: Path, values: dict[str, str]) -> Path:
@@ -400,9 +426,13 @@ def launch(game: RomGame, paths: EmulationPaths, data_dir: Path, log_dir: Path, 
         from gamingcrypt.emulation import bios, ps2_nvram
 
         ps2_nvram.set_language(paths.bios / bios.PS2_BIOS_DIR, language)
+    neutral = NEUTRAL_STICKS.get(short, {})
     if options:  # the game's own core options file
         extra["global_core_options"] = "true"
-        extra["core_options_path"] = write_core_options(core_options_file(paths, game), options)
+        extra["core_options_path"] = write_core_options(core_options_file(paths, game), {**options, **neutral})
+    elif neutral:  # nothing chosen for the game: the core's defaults - but no dead zone of its own
+        extra["global_core_options"] = "true"
+        extra["core_options_path"] = write_core_options(neutral_options_file(paths, game), neutral)
     # 2D consoles: the algorithm draws the whole picture, at its factor (Resolution)
     flat = None if scalers.is_3d(short) else scaler
     shader = shader_settings(paths, shaders, extra, shader_dirs, flat, scalers.fit_resolution(short, flat, resolution))

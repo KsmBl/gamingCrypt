@@ -223,6 +223,9 @@ screen or touch gets the GamePad in its ⚙ Options.
 - **On-screen keyboard** on a button combination (Guide + X by default). It also types **into games**,
   with Esc, Tab, Ctrl, Alt, arrows and F-keys for PC games.
 - Stick and trigger calibration, button remapping, and your own buttons for the quick menu, lock and keyboard.
+- **One dead zone, one volume**: the sticks' dead zone is GamingCrypt's (*Settings → Controller*) and the
+  game's own. RetroArch, its cores and Eden add none of theirs (most cores add 15 %, Cemu 25 %) and don't
+  change the volume; Wine and Proton get nothing of the kind either.
 - Resolution, refresh rate (changed while you play), brightness, power limit and audio devices.
 - **Volume up to 150 %** (sliders and the volume buttons; the buttons stop at 100 % once on the way up).
 - **Brightness up to 150 %** in gaming mode: past 100 % the screen stays at its maximum and gamescope
