@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QBoxLayout, QComboBox, QFrame, QHBoxLayout, QLabe
                                QVBoxLayout, QWidget)
 
 from gamingcrypt.system import gamescope_ctl
+from gamingcrypt.system.audio import MAX_VOLUME
 from gamingcrypt.system.battery import read_battery
 from gamingcrypt.system.controls import SystemControls
 from gamingcrypt.ui.combo import ComboBox
@@ -112,7 +113,7 @@ class QuickMenu(QWidget):
         self.output.currentIndexChanged.connect(lambda _i: self._device("output", self.output))
         self.input.currentIndexChanged.connect(lambda _i: self._device("input", self.input))
         self.volume_value = QLabel()
-        self.volume = _slider(0, 100, 50)
+        self.volume = _slider(0, MAX_VOLUME, 50)
         _on_change(self.volume, self._volume, lambda v: self.volume_value.setText(f"{v}%"))
         self.brightness_value = QLabel()
         self.brightness = _slider(5, 100, 50)
@@ -606,8 +607,8 @@ class QuickMenu(QWidget):
                 if d.is_default:
                     combo.setCurrentIndex(combo.count() - 1)
                     if kind == "output":
-                        self._set_quietly(self.volume, min(d.volume, 100))
-                        self.volume_value.setText(f"{min(d.volume, 100)}%")
+                        self._set_quietly(self.volume, min(d.volume, MAX_VOLUME))
+                        self.volume_value.setText(f"{min(d.volume, MAX_VOLUME)}%")
             combo.setEnabled(bool(devices))
             combo.blockSignals(False)
         level = brightness.get() if brightness else None
@@ -638,8 +639,8 @@ class QuickMenu(QWidget):
             # touch set the new one to it)
             level = next((d.volume for d in self.system.audio.devices("output") if d.name == name), None)
             if level is not None:
-                self._set_quietly(self.volume, min(level, 100))
-                self.volume_value.setText(f"{min(level, 100)}%")
+                self._set_quietly(self.volume, min(level, MAX_VOLUME))
+                self.volume_value.setText(f"{min(level, MAX_VOLUME)}%")
 
     def _volume(self, percent: int) -> None:
         name = self.output.currentData()

@@ -7,6 +7,7 @@ from typing import Callable
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QSlider, QVBoxLayout, QWidget
 
+from gamingcrypt.system.audio import MAX_VOLUME
 from gamingcrypt.system.controls import SystemControls
 from gamingcrypt.ui.combo import ComboBox
 from gamingcrypt.ui.tasks import run_async
@@ -540,7 +541,7 @@ class AudioSection(Section):
         self.combos[kind] = combo
         self.row(f"{caption} device", combo)
         value = QLabel(f"{default.volume}%")
-        slider = _slider(0, 100, min(default.volume, 100))
+        slider = _slider(0, MAX_VOLUME, min(default.volume, MAX_VOLUME))
         _on_change(slider, lambda v, k=kind: self.set_volume(k, v), lambda v, lbl=value: lbl.setText(f"{v}%"))
         self.sliders[kind] = slider
         self.row(f"{caption} volume", slider, value)
@@ -554,7 +555,7 @@ class AudioSection(Section):
         device = next((d for d in self.audio.devices(kind) if d.name == name), None)
         if device is not None:
             self.sliders[kind].blockSignals(True)
-            self.sliders[kind].setValue(min(device.volume, 100))
+            self.sliders[kind].setValue(min(device.volume, MAX_VOLUME))
             self.sliders[kind].blockSignals(False)
 
     def set_volume(self, kind: str, percent: int) -> None:

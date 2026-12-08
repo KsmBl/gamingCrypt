@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 Runner = Callable[..., subprocess.CompletedProcess]
+MAX_VOLUME = 150  # past 100 %: PipeWire amplifies (louder than the device's own maximum, may distort)
 KINDS = {"output": ("sink", "sinks", "sink-inputs", "move-sink-input"),
          "input": ("source", "sources", "source-outputs", "move-source-output")}
 
@@ -84,11 +85,14 @@ class PulseAudio:
         return round(sum(values) / len(values)) if values else None
 
     def step_volume(self, delta: int) -> int | None:
-        """Default output +/- ``delta`` percent, kept within 0-100. Returns the new level."""
+        """Default output +/- ``delta`` percent, kept within 0-MAX_VOLUME - on the way up it stops at
+        100 % once (past it is louder than the device's own maximum). Returns the new level."""
         current = self.default_volume()
         if current is None:
             return None
-        new = max(0, min(100, current + delta))
+        new = max(0, min(MAX_VOLUME, current + delta))
+        if current < 100 < new:
+            new = 100
         result = self._run("set-sink-volume", "@DEFAULT_SINK@", f"{new}%")
         if result is None or result.returncode != 0:
             return None
@@ -105,7 +109,7 @@ class PulseAudio:
         return state is not None and "yes" in (state.stdout or "").lower()
 
     def set_volume(self, kind: str, name: str, percent: int) -> bool:
-        percent = max(0, min(150, int(percent)))
+        percent = max(0, min(MAX_VOLUME, int(percent)))
         result = self._run(f"set-{KINDS[kind][0]}-volume", name, f"{percent}%")
         return result is not None and result.returncode == 0
 

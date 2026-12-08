@@ -8,6 +8,7 @@ from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QProgressBar, QWidget
 
 from gamingcrypt.input import evdev as e
+from gamingcrypt.system.audio import MAX_VOLUME
 from gamingcrypt.ui.tasks import run_async
 
 STEP = 5
@@ -34,7 +35,7 @@ class VolumeOsd(QFrame):
         self.icon = QLabel("🔊")
         row.addWidget(self.icon)
         self.bar = QProgressBar()
-        self.bar.setRange(0, 100)
+        self.bar.setRange(0, MAX_VOLUME)
         self.bar.setTextVisible(False)
         row.addWidget(self.bar, 1)
         self.value = QLabel("")
@@ -50,7 +51,8 @@ class VolumeOsd(QFrame):
         if percent is not None:
             self.bar.setValue(percent)
             self.value.setText(f"{percent}%")
-        self.icon.setText("🔇" if muted or percent == 0 else "🔉" if (percent or 0) < 50 else "🔊")
+        level = percent or 0
+        self.icon.setText("🔇" if muted or percent == 0 else "🔉" if level < 50 else "📢" if level > 100 else "🔊")
         if muted:
             self.value.setText("Muted")
         parent = self.parentWidget()

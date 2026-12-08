@@ -92,11 +92,11 @@ class Pactl:
         return subprocess.CompletedProcess(cmd, 0, out, "")
 
 
-def test_volume_steps_stay_within_0_and_100_and_unmute():
+def test_volume_steps_stop_at_100_once_stay_above_0_and_unmute():
     pactl = Pactl(volume=97, muted=True)
     audio = PulseAudio(pactl)
-    assert audio.step_volume(5) == 100 and not pactl.muted  # louder unmutes
-    assert audio.step_volume(5) == 100
+    assert audio.step_volume(5) == 100 and not pactl.muted  # louder unmutes; stops at 100 % once
+    assert audio.step_volume(5) == 105  # (then on: past the device's own maximum)
     pactl.volume = 3
     assert audio.step_volume(-5) == 0
     assert ["set-sink-volume", "@DEFAULT_SINK@", "0%"] in pactl.calls
