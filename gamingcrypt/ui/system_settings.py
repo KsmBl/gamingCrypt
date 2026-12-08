@@ -232,7 +232,7 @@ class DisplaySection(Section):
             self.unavailable("Brightness: not available (install brightnessctl).")
         else:
             self.brightness_value = QLabel(f"{level}%")
-            self.brightness_slider = _slider(5, 100, level)
+            self.brightness_slider = _slider(5, getattr(self.brightness, "max_percent", 100), level)
             _on_change(self.brightness_slider, self.set_brightness,
                        lambda v: self.brightness_value.setText(f"{v}%"))
             self.row("Brightness", self.brightness_slider, self.brightness_value)

@@ -224,6 +224,8 @@ screen or touch gets the GamePad in its ⚙ Options.
   with Esc, Tab, Ctrl, Alt, arrows and F-keys for PC games.
 - Stick and trigger calibration, button remapping, and your own buttons for the quick menu, lock and keyboard.
 - Resolution, refresh rate (changed while you play), brightness, power limit and audio devices.
+- **Brightness up to 150 %** in gaming mode: past 100 % the screen stays at its maximum and gamescope
+  brightens the picture itself (black stays black, white stays white, everything between gets brighter).
 
 ### 📶 Getting things onto it
 

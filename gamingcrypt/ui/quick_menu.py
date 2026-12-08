@@ -612,6 +612,8 @@ class QuickMenu(QWidget):
             combo.blockSignals(False)
         level = brightness.get() if brightness else None
         self.brightness.setEnabled(level is not None)
+        if brightness:  # (past 100 % in gaming mode: gamescope brightens the picture)
+            self.brightness.setMaximum(getattr(brightness, "max_percent", 100))
         if level is not None:
             self._set_quietly(self.brightness, level)
             self.brightness_value.setText(f"{level}%")
